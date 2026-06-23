@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Opportunities\Tables;
 
 use App\Models\Opportunity;
+use App\Support\OpportunityOptions;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -18,20 +19,27 @@ class OpportunitiesTable
         return $table
             ->columns([
                 TextColumn::make('title')
+                    ->label('Название')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('client_name')
+                    ->label('Клиент')
                     ->searchable(),
                 TextColumn::make('source')
+                    ->label('Источник')
                     ->searchable(),
                 TextColumn::make('hours_per_week')
+                    ->label('Часов')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('rate_amount')
+                    ->label('Ставка')
                     ->money(fn (Opportunity $record): string => $record->currency)
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('urgency')
+                    ->label('Срочность')
+                    ->formatStateUsing(fn (string $state): string => OpportunityOptions::urgency()[$state] ?? $state)
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'urgent' => 'danger',
@@ -40,6 +48,8 @@ class OpportunitiesTable
                         default => 'info',
                     }),
                 TextColumn::make('status')
+                    ->label('Статус')
+                    ->formatStateUsing(fn (string $state): string => OpportunityOptions::statuses()[$state] ?? $state)
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'won' => 'success',
@@ -50,55 +60,44 @@ class OpportunitiesTable
                     })
                     ->searchable(),
                 TextColumn::make('next_action')
+                    ->label('Следующее действие')
                     ->searchable(),
                 TextColumn::make('follow_up_at')
+                    ->label('Напомнить')
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label('Создано')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
+                    ->label('Обновлено')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')
-                    ->options([
-                        'found' => 'Found',
-                        'contacted' => 'Contacted',
-                        'brief_received' => 'Brief received',
-                        'call_scheduled' => 'Call scheduled',
-                        'proposal_sent' => 'Proposal sent',
-                        'negotiation' => 'Negotiation',
-                        'active_trial' => 'Active trial',
-                        'won' => 'Won',
-                        'lost' => 'Lost',
-                        'no_response' => 'No response',
-                        'paused' => 'Paused',
-                    ]),
+                    ->label('Статус')
+                    ->options(OpportunityOptions::statuses()),
                 SelectFilter::make('urgency')
-                    ->options([
-                        'low' => 'Low',
-                        'normal' => 'Normal',
-                        'hot' => 'Hot',
-                        'urgent' => 'Urgent',
-                    ]),
+                    ->label('Срочность')
+                    ->options(OpportunityOptions::urgency()),
             ])
             ->recordActions([
                 Action::make('contacted')
-                    ->label('Contacted')
+                    ->label('Написал')
                     ->action(fn (Opportunity $record) => static::mark($record, 'contacted')),
                 Action::make('proposal_sent')
-                    ->label('Proposal sent')
+                    ->label('Предложение')
                     ->action(fn (Opportunity $record) => static::mark($record, 'proposal_sent')),
                 Action::make('won')
-                    ->label('Won')
+                    ->label('Взяли')
                     ->color('success')
                     ->action(fn (Opportunity $record) => static::mark($record, 'won')),
                 Action::make('lost')
-                    ->label('Lost')
+                    ->label('Потеряно')
                     ->color('danger')
                     ->action(fn (Opportunity $record) => static::mark($record, 'lost')),
                 EditAction::make(),
@@ -116,7 +115,7 @@ class OpportunitiesTable
 
         $record->events()->create([
             'type' => 'status_change',
-            'body' => "Status changed to {$status}",
+            'body' => 'Статус изменён на: ' . (OpportunityOptions::statuses()[$status] ?? $status),
             'happened_at' => now(),
         ]);
     }

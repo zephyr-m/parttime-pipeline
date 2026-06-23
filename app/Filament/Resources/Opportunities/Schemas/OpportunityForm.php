@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Opportunities\Schemas;
 
+use App\Support\OpportunityOptions;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -15,67 +16,58 @@ class OpportunityForm
         return $schema
             ->components([
                 TextInput::make('title')
+                    ->label('Название / роль')
                     ->required(),
-                TextInput::make('client_name'),
-                TextInput::make('source'),
+                TextInput::make('client_name')
+                    ->label('Клиент / компания'),
+                TextInput::make('source')
+                    ->label('Источник'),
                 Textarea::make('source_url')
+                    ->label('Ссылка на источник')
                     ->columnSpanFull(),
-                TextInput::make('contact_name'),
+                TextInput::make('contact_name')
+                    ->label('Контакт'),
                 Textarea::make('contact_url')
+                    ->label('Ссылка на контакт')
                     ->columnSpanFull(),
                 Select::make('format')
-                    ->options([
-                        'part_time' => 'Part-time',
-                        'contract' => 'Contract',
-                        'freelance' => 'Freelance',
-                        'consulting' => 'Consulting',
-                    ])
+                    ->label('Формат')
+                    ->options(OpportunityOptions::formats())
                     ->required()
                     ->default('part_time'),
                 TextInput::make('hours_per_week')
+                    ->label('Часов в неделю')
                     ->numeric(),
                 Select::make('rate_type')
-                    ->options([
-                        'hourly' => 'Hourly',
-                        'fixed' => 'Fixed',
-                        'monthly' => 'Monthly',
-                    ])
+                    ->label('Тип ставки')
+                    ->options(OpportunityOptions::rateTypes())
                     ->required()
                     ->default('monthly'),
                 TextInput::make('rate_amount')
+                    ->label('Ставка / бюджет')
                     ->numeric(),
                 TextInput::make('currency')
+                    ->label('Валюта')
                     ->required()
                     ->default('KZT'),
-                TextInput::make('timezone'),
+                TextInput::make('timezone')
+                    ->label('Часовой пояс'),
                 Select::make('urgency')
-                    ->options([
-                        'low' => 'Low',
-                        'normal' => 'Normal',
-                        'hot' => 'Hot',
-                        'urgent' => 'Urgent',
-                    ])
+                    ->label('Срочность')
+                    ->options(OpportunityOptions::urgency())
                     ->required()
                     ->default('normal'),
                 Select::make('status')
-                    ->options([
-                        'found' => 'Found',
-                        'contacted' => 'Contacted',
-                        'brief_received' => 'Brief received',
-                        'call_scheduled' => 'Call scheduled',
-                        'proposal_sent' => 'Proposal sent',
-                        'negotiation' => 'Negotiation',
-                        'active_trial' => 'Active trial',
-                        'won' => 'Won',
-                        'lost' => 'Lost',
-                        'no_response' => 'No response',
-                        'paused' => 'Paused',
-                    ])
+                    ->label('Статус')
+                    ->options(OpportunityOptions::statuses())
                     ->required()
                     ->default('found'),
-                TextInput::make('next_action'),
-                DateTimePicker::make('follow_up_at'),
+                TextInput::make('next_action')
+                    ->label('Следующее действие'),
+                DateTimePicker::make('follow_up_at')
+                    ->label('Когда напомнить'),
                 Textarea::make('notes')
+                    ->label('Заметки')
                     ->columnSpanFull(),
             ]);
     }

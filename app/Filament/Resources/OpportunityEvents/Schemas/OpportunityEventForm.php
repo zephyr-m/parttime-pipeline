@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\OpportunityEvents\Schemas;
 
+use App\Support\OpportunityOptions;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
 
@@ -15,24 +15,18 @@ class OpportunityEventForm
         return $schema
             ->components([
                 Select::make('opportunity_id')
+                    ->label('Возможность')
                     ->relationship('opportunity', 'title')
                     ->required(),
                 Select::make('type')
-                    ->options([
-                        'note' => 'Note',
-                        'contacted' => 'Contacted',
-                        'reply' => 'Reply',
-                        'call' => 'Call',
-                        'proposal' => 'Proposal',
-                        'follow_up' => 'Follow-up',
-                        'status_change' => 'Status change',
-                        'won' => 'Won',
-                        'lost' => 'Lost',
-                    ])
+                    ->label('Тип события')
+                    ->options(OpportunityOptions::events())
                     ->required(),
                 Textarea::make('body')
+                    ->label('Текст')
                     ->columnSpanFull(),
                 DateTimePicker::make('happened_at')
+                    ->label('Когда произошло')
                     ->required(),
             ]);
     }

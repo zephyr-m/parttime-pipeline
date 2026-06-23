@@ -20,6 +20,12 @@ class OpportunityResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
+    protected static ?string $modelLabel = 'возможность';
+
+    protected static ?string $pluralModelLabel = 'возможности';
+
+    protected static ?string $navigationLabel = 'Возможности';
+
     public static function form(Schema $schema): Schema
     {
         return OpportunityForm::configure($schema);
