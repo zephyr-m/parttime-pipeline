@@ -8,6 +8,7 @@ class OpportunityOptions
     {
         return [
             'part_time' => 'Парт-тайм',
+            'full_time' => 'Фулл-тайм',
             'contract' => 'Контракт',
             'freelance' => 'Фриланс',
             'consulting' => 'Консультации',
@@ -44,6 +45,10 @@ class OpportunityOptions
             'negotiation' => 'Переговоры',
             'active_trial' => 'Пробный период',
             'won' => 'Взяли',
+            'not_relevant' => 'Не актуально',
+            'rejected' => 'Отказ',
+            'not_fit' => 'Не подошло',
+            'closed' => 'Закрыли вакансию',
             'lost' => 'Потеряно',
             'no_response' => 'Нет ответа',
             'paused' => 'Пауза',
@@ -61,8 +66,23 @@ class OpportunityOptions
             'follow_up' => 'Напоминание',
             'status_change' => 'Смена статуса',
             'won' => 'Взяли',
+            'not_relevant' => 'Не актуально',
+            'rejected' => 'Отказ',
+            'not_fit' => 'Не подошло',
+            'closed' => 'Закрыли вакансию',
             'lost' => 'Потеряно',
         ];
     }
-}
 
+    public static function negativeStatuses(): array
+    {
+        return [
+            'not_relevant',
+            'rejected',
+            'not_fit',
+            'closed',
+            'lost',
+            'no_response',
+        ];
+    }
+}

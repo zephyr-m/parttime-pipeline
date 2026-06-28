@@ -61,6 +61,15 @@ password
 - won/lost
 - notes
 
+`telegram_messages` stores raw messages collected from Telegram:
+
+- chat title and username
+- Telegram message id and URL
+- author
+- text
+- raw Telegram payload
+- posted and collected timestamps
+
 ## Useful Commands
 
 ```bash
@@ -69,5 +78,13 @@ just migrate
 just serve
 just test
 just admin-user
+just telegram-install
+just telegram-once
+just telegram-sync-dialogs
+just telegram-sync-sources
+just telegram-send-pending
 ```
 
+Telegram collector lives in `telegram-collector/`. Copy
+`telegram-collector/.env.example` to `telegram-collector/.env`, fill Telegram
+API credentials and sources, then run `just telegram-once`.

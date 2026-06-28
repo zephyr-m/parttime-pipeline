@@ -18,20 +18,24 @@ class OpportunityEventsTable
             ->columns([
                 TextColumn::make('opportunity.title')
                     ->label('Возможность')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('type')
                     ->label('Тип')
                     ->formatStateUsing(fn (string $state): string => OpportunityOptions::events()[$state] ?? $state)
                     ->badge()
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('body')
                     ->label('Текст')
                     ->limit(60)
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('happened_at')
                     ->label('Когда произошло')
                     ->dateTime()
-                    ->sortable(),
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Создано')
                     ->dateTime()
@@ -43,6 +47,7 @@ class OpportunityEventsTable
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->columnToggleFormColumns(2)
             ->filters([
                 SelectFilter::make('type')
                     ->label('Тип')

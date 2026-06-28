@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Support\OpportunityOptions;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Opportunity extends Model
 {
@@ -37,5 +38,21 @@ class Opportunity extends Model
     public function events(): HasMany
     {
         return $this->hasMany(OpportunityEvent::class);
+    }
+
+    public function telegramMessages(): HasMany
+    {
+        return $this->hasMany(TelegramMessage::class);
+    }
+
+    public function markStatus(string $status): void
+    {
+        $this->update(['status' => $status]);
+
+        $this->events()->create([
+            'type' => 'status_change',
+            'body' => 'Статус изменён на: ' . (OpportunityOptions::statuses()[$status] ?? $status),
+            'happened_at' => now(),
+        ]);
     }
 }

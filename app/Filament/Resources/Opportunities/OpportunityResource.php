@@ -5,7 +5,9 @@ namespace App\Filament\Resources\Opportunities;
 use App\Filament\Resources\Opportunities\Pages\CreateOpportunity;
 use App\Filament\Resources\Opportunities\Pages\EditOpportunity;
 use App\Filament\Resources\Opportunities\Pages\ListOpportunities;
+use App\Filament\Resources\Opportunities\Pages\ViewOpportunity;
 use App\Filament\Resources\Opportunities\Schemas\OpportunityForm;
+use App\Filament\Resources\Opportunities\Schemas\OpportunityInfolist;
 use App\Filament\Resources\Opportunities\Tables\OpportunitiesTable;
 use App\Models\Opportunity;
 use BackedEnum;
@@ -26,6 +28,10 @@ class OpportunityResource extends Resource
 
     protected static ?string $navigationLabel = 'Возможности';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'CRM';
+
+    protected static ?int $navigationSort = 10;
+
     public static function form(Schema $schema): Schema
     {
         return OpportunityForm::configure($schema);
@@ -34,6 +40,11 @@ class OpportunityResource extends Resource
     public static function table(Table $table): Table
     {
         return OpportunitiesTable::configure($table);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return OpportunityInfolist::configure($schema);
     }
 
     public static function getRelations(): array
@@ -48,6 +59,7 @@ class OpportunityResource extends Resource
         return [
             'index' => ListOpportunities::route('/'),
             'create' => CreateOpportunity::route('/create'),
+            'view' => ViewOpportunity::route('/{record}'),
             'edit' => EditOpportunity::route('/{record}/edit'),
         ];
     }

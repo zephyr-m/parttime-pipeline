@@ -26,6 +26,10 @@ class OpportunityEventResource extends Resource
 
     protected static ?string $navigationLabel = 'История';
 
+    protected static string|\UnitEnum|null $navigationGroup = 'CRM';
+
+    protected static ?int $navigationSort = 12;
+
     public static function form(Schema $schema): Schema
     {
         return OpportunityEventForm::configure($schema);
