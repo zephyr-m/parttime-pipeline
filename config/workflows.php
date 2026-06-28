@@ -9,8 +9,9 @@ return [
                 'label' => 'Новое',
                 'actions' => [
                     'next',
+                    'open_opportunity',
                     'ai_suggest',
-                    'accept',
+                    'create_opportunity',
                     'later',
                     'manual_reply',
                     'ignore',
@@ -20,15 +21,19 @@ return [
                 'label' => 'В работе',
                 'actions' => [
                     'next',
+                    'open_opportunity',
+                    'create_opportunity',
                     'reply',
+                    'ignore',
                 ],
             ],
             'later' => [
                 'label' => 'Позже',
                 'actions' => [
                     'next',
+                    'open_opportunity',
                     'ai_suggest',
-                    'accept',
+                    'create_opportunity',
                     'manual_reply',
                     'ignore',
                 ],
@@ -37,12 +42,18 @@ return [
                 'label' => 'Ручной отклик',
                 'actions' => [
                     'next',
+                    'open_opportunity',
+                    'create_opportunity',
+                    'reply',
+                    'later',
+                    'ignore',
                 ],
             ],
             'ignored' => [
                 'label' => 'Пропуск',
                 'actions' => [
                     'next',
+                    'open_opportunity',
                 ],
             ],
         ],
@@ -56,7 +67,8 @@ return [
                 ],
                 'hide' => [
                     'ai_suggest',
-                    'accept',
+                    'create_opportunity',
+                    'open_opportunity',
                     'later',
                     'manual_reply',
                     'ignore',

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TelegramMessages\Pages;
 
+use App\Filament\Resources\Opportunities\OpportunityResource;
 use App\Filament\Resources\TelegramAiSuggestions\TelegramAiSuggestionResource;
 use App\Filament\Resources\TelegramMessages\TelegramMessageResource;
 use App\Models\Opportunity;
@@ -139,10 +140,15 @@ class ViewTelegramMessage extends ViewRecord
                         ->success()
                         ->send();
                 }),
-            Action::make('accept')
-                ->label('В работу')
+            Action::make('open_opportunity')
+                ->label('Открыть возможность')
                 ->color('success')
-                ->visible(fn (TelegramMessage $record): bool => static::allows($record, 'accept'))
+                ->visible(fn (TelegramMessage $record): bool => static::allows($record, 'open_opportunity') && $record->opportunity_id !== null)
+                ->url(fn (TelegramMessage $record): string => OpportunityResource::getUrl('view', ['record' => $record->opportunity_id])),
+            Action::make('create_opportunity')
+                ->label(fn (TelegramMessage $record): string => $record->triage_status === 'accepted' ? 'Сделать возможность' : 'В работу')
+                ->color('success')
+                ->visible(fn (TelegramMessage $record): bool => static::allows($record, 'create_opportunity') && $record->opportunity_id === null)
                 ->schema([
                     TextInput::make('title')
                         ->label('Название / роль')
@@ -189,7 +195,7 @@ class ViewTelegramMessage extends ViewRecord
                         'source_url' => $record->message_url,
                         'contact_name' => $record->author_name,
                         'contact_url' => $record->message_url,
-                        'status' => 'found',
+                        'status' => 'new',
                     ]);
 
                     $record->update([
@@ -238,11 +244,14 @@ class ViewTelegramMessage extends ViewRecord
                 ->color('gray')
                 ->visible(fn (TelegramMessage $record): bool => static::allows($record, 'ignore'))
                 ->requiresConfirmation()
-                ->action(fn (TelegramMessage $record): bool => $record->update([
-                    ...static::rejectPendingSuggestionAndReturn($record),
-                    'triage_status' => 'ignored',
-                    'triaged_at' => now(),
-                ]))
+                ->action(function (TelegramMessage $record): bool {
+                    static::rejectPendingSuggestion($record);
+
+                    return $record->update([
+                        'triage_status' => 'ignored',
+                        'triaged_at' => now(),
+                    ]);
+                })
                 ->successRedirectUrl(fn (TelegramMessage $record): string => static::nextNewMessageUrl($record)),
         ];
     }

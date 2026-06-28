@@ -83,8 +83,13 @@ just telegram-once
 just telegram-sync-dialogs
 just telegram-sync-sources
 just telegram-send-pending
+just ai-triage-telegram
+just daily-report
 ```
 
 Telegram collector lives in `telegram-collector/`. Copy
 `telegram-collector/.env.example` to `telegram-collector/.env`, fill Telegram
 API credentials and sources, then run `just telegram-once`.
+
+Daily email report is sent by `php artisan report:daily-work` or `just daily-report`.
+Set `REPORT_RECIPIENT_EMAIL` and real `MAIL_*` values in `.env` when SMTP is needed.

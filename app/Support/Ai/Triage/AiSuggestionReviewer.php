@@ -59,7 +59,7 @@ class AiSuggestionReviewer
                 'urgency' => $suggestion->urgency ?: 'normal',
                 'next_action' => $suggestion->next_action ?: 'Ответить в Telegram',
                 'notes' => $suggestion->notes ?: $message->text,
-                'status' => 'found',
+                'status' => 'new',
             ]);
         }
 

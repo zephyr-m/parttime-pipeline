@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Opportunities\Tables;
 
 use App\Models\Opportunity;
 use App\Support\OpportunityOptions;
-use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -61,10 +60,10 @@ class OpportunitiesTable
                     ->formatStateUsing(fn (string $state): string => OpportunityOptions::statuses()[$state] ?? $state)
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'won' => 'success',
-                        'not_relevant', 'rejected', 'not_fit', 'closed', 'lost' => 'danger',
-                        'no_response' => 'gray',
-                        'proposal_sent', 'negotiation', 'active_trial' => 'warning',
+                        'resume_sent' => 'success',
+                        'waiting_me' => 'warning',
+                        'waiting_them' => 'gray',
+                        'rejected', 'not_relevant', 'not_fit' => 'danger',
                         default => 'info',
                     })
                     ->searchable()
@@ -93,19 +92,23 @@ class OpportunitiesTable
             ->filters([
                 Filter::make('active')
                     ->label('Активные')
-                    ->query(fn (Builder $query): Builder => $query->whereIn('status', static::activeStatuses()))
+                    ->query(fn (Builder $query): Builder => $query->whereIn('status', array_keys(OpportunityOptions::statuses())))
                     ->toggle(),
-                Filter::make('found')
+                Filter::make('new')
                     ->label('Новые')
-                    ->query(fn (Builder $query): Builder => $query->where('status', 'found'))
+                    ->query(fn (Builder $query): Builder => $query->where('status', 'new'))
                     ->toggle(),
-                Filter::make('funnel')
-                    ->label('Воронка')
-                    ->query(fn (Builder $query): Builder => $query->whereIn('status', static::funnelStatuses()))
+                Filter::make('waiting_me')
+                    ->label('Ждут меня')
+                    ->query(fn (Builder $query): Builder => $query->where('status', 'waiting_me'))
                     ->toggle(),
-                Filter::make('waiting')
-                    ->label('Жду ответа')
-                    ->query(fn (Builder $query): Builder => $query->whereIn('status', ['contacted', 'proposal_sent', 'negotiation']))
+                Filter::make('resume_sent')
+                    ->label('Резюме отправил')
+                    ->query(fn (Builder $query): Builder => $query->where('status', 'resume_sent'))
+                    ->toggle(),
+                Filter::make('waiting_them')
+                    ->label('Жду я')
+                    ->query(fn (Builder $query): Builder => $query->where('status', 'waiting_them'))
                     ->toggle(),
                 Filter::make('follow_up_due')
                     ->label('Напомнить сейчас')
@@ -114,12 +117,8 @@ class OpportunitiesTable
                         ->where('follow_up_at', '<=', now()))
                     ->toggle(),
                 Filter::make('negative')
-                    ->label('Минусы')
+                    ->label('Отвалилось')
                     ->query(fn (Builder $query): Builder => $query->whereIn('status', OpportunityOptions::negativeStatuses()))
-                    ->toggle(),
-                Filter::make('closed')
-                    ->label('Закрытые')
-                    ->query(fn (Builder $query): Builder => $query->whereIn('status', ['won', ...OpportunityOptions::negativeStatuses()]))
                     ->toggle(),
                 SelectFilter::make('status')
                     ->label('Статус')
@@ -134,25 +133,8 @@ class OpportunitiesTable
             ->recordActions([
                 ViewAction::make()
                     ->label('Смотреть'),
-                Action::make('contacted')
-                    ->label('Написал')
-                    ->action(fn (Opportunity $record) => static::mark($record, 'contacted')),
-                Action::make('proposal_sent')
-                    ->label('Предложение')
-                    ->action(fn (Opportunity $record) => static::mark($record, 'proposal_sent')),
-                Action::make('won')
-                    ->label('Взяли')
-                    ->color('success')
-                    ->action(fn (Opportunity $record) => static::mark($record, 'won')),
-                Action::make('lost')
-                    ->label('Потеряно')
-                    ->color('danger')
-                    ->action(fn (Opportunity $record) => static::mark($record, 'lost')),
-                Action::make('not_relevant')
-                    ->label('Не актуально')
-                    ->color('danger')
-                    ->action(fn (Opportunity $record) => static::mark($record, 'not_relevant')),
-                EditAction::make(),
+                EditAction::make()
+                    ->label('Редактировать'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
@@ -161,29 +143,4 @@ class OpportunitiesTable
             ]);
     }
 
-    private static function mark(Opportunity $record, string $status): void
-    {
-        $record->markStatus($status);
-    }
-
-    private static function activeStatuses(): array
-    {
-        return [
-            'found',
-            ...static::funnelStatuses(),
-            'paused',
-        ];
-    }
-
-    private static function funnelStatuses(): array
-    {
-        return [
-            'contacted',
-            'brief_received',
-            'call_scheduled',
-            'proposal_sent',
-            'negotiation',
-            'active_trial',
-        ];
-    }
 }

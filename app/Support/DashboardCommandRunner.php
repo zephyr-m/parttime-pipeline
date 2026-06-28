@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\SystemCommandRun;
+use App\Models\TelegramOutgoingMessage;
 use Symfony\Component\Process\Process;
 use Throwable;
 
@@ -34,6 +35,10 @@ class DashboardCommandRunner
             'ai-sync-deepinfra-models' => [
                 'label' => 'Обновить DeepInfra',
                 'description' => 'Получить список доступных моделей DeepInfra',
+            ],
+            'daily-report' => [
+                'label' => 'Отправить отчет',
+                'description' => 'Собрать статистику за день и отправить отчет на почту',
             ],
             'test' => [
                 'label' => 'Проверить систему',
@@ -74,11 +79,16 @@ class DashboardCommandRunner
                 ),
             ]);
             $process->run();
+            $output = trim($process->getOutput());
+
+            if ($command === 'telegram-send-pending') {
+                $output = trim($output . "\n\n" . static::telegramOutgoingSummary());
+            }
 
             $run->update([
                 'status' => $process->isSuccessful() ? 'success' : 'failed',
                 'exit_code' => $process->getExitCode(),
-                'output' => trim($process->getOutput()),
+                'output' => $output,
                 'error_output' => trim($process->getErrorOutput()),
                 'duration_ms' => (int) $startedAt->diffInMilliseconds(now()),
                 'finished_at' => now(),
@@ -94,5 +104,43 @@ class DashboardCommandRunner
         }
 
         return $run->refresh();
+    }
+
+    private static function telegramOutgoingSummary(): string
+    {
+        $counts = TelegramOutgoingMessage::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $lines = [
+            'Очередь исходящих:',
+            '- ждёт отправки: ' . (int) ($counts['pending'] ?? 0),
+            '- отправлено: ' . (int) ($counts['sent'] ?? 0),
+            '- ошибок: ' . (int) ($counts['failed'] ?? 0),
+        ];
+
+        $latest = TelegramOutgoingMessage::query()
+            ->latest('updated_at')
+            ->limit(5)
+            ->get(['status', 'target_address', 'target_chat_username', 'target_chat_id', 'body', 'error', 'sent_at', 'updated_at']);
+
+        if ($latest->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = 'Последние ответы:';
+
+            foreach ($latest as $message) {
+                $target = $message->target_address
+                    ?: ($message->target_chat_username ? '@' . $message->target_chat_username : (string) $message->target_chat_id);
+                $text = str($message->body)->squish()->limit(80);
+                $error = $message->status === 'failed' && filled($message->error)
+                    ? ' | ошибка: ' . str($message->error)->squish()->limit(80)
+                    : '';
+
+                $lines[] = '- ' . $message->status . ' -> ' . $target . ': ' . $text . $error;
+            }
+        }
+
+        return implode("\n", $lines);
     }
 }

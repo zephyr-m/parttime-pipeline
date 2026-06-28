@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\TelegramMessages\Schemas;
 
+use App\Filament\Resources\Opportunities\OpportunityResource;
 use App\Models\TelegramAiSuggestion;
 use App\Models\TelegramMessage;
 use App\Support\TelegramMessageOptions;
@@ -40,21 +41,6 @@ class TelegramMessageInfolist
                             ->state(fn (): string => static::pendingAiProgressHtml())
                             ->html()
                             ->columnSpanFull(),
-                        TextEntry::make('ai_suggestion_before')
-                            ->label('Было')
-                            ->state(fn (TelegramMessage $record): string => TelegramMessageOptions::triageStatuses()[$record->triage_status] ?? $record->triage_status)
-                            ->badge(),
-                        TextEntry::make('ai_suggestion_after')
-                            ->label('Станет')
-                            ->state(fn (TelegramMessage $record): ?string => static::latestSuggestion($record)?->suggested_status)
-                            ->formatStateUsing(fn (?string $state): string => $state === null ? '-' : TelegramMessageOptions::triageStatuses()[$state] ?? $state)
-                            ->badge()
-                            ->color(fn (?string $state): string => match ($state) {
-                                'accepted' => 'success',
-                                'manual_reply', 'later' => 'warning',
-                                'ignored' => 'gray',
-                                default => 'info',
-                            }),
                         TextEntry::make('ai_suggestion_status')
                             ->label('Предлагает')
                             ->state(fn (TelegramMessage $record): ?string => static::latestSuggestion($record)?->suggested_status)
@@ -85,11 +71,6 @@ class TelegramMessageInfolist
                         TextEntry::make('ai_suggestion_provider')
                             ->label('Модель')
                             ->state(fn (TelegramMessage $record): ?string => static::latestSuggestion($record)?->provider)
-                            ->placeholder('-')
-                            ->columnSpanFull(),
-                        TextEntry::make('ai_suggestion_effect')
-                            ->label('Что произойдёт')
-                            ->state(fn (TelegramMessage $record): ?string => static::acceptanceEffect(static::latestSuggestion($record)))
                             ->placeholder('-')
                             ->columnSpanFull(),
                         TextEntry::make('ai_suggestion_reason')
@@ -132,6 +113,9 @@ class TelegramMessageInfolist
                     ->columnSpanFull(),
                 TextEntry::make('opportunity.title')
                     ->label('Созданная возможность')
+                    ->url(fn (TelegramMessage $record): ?string => $record->opportunity_id === null
+                        ? null
+                        : OpportunityResource::getUrl('view', ['record' => $record->opportunity_id]))
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('outgoingMessages.status')
@@ -147,21 +131,6 @@ class TelegramMessageInfolist
         return $record->aiSuggestions()
             ->latest()
             ->first();
-    }
-
-    private static function acceptanceEffect(?TelegramAiSuggestion $suggestion): ?string
-    {
-        if ($suggestion === null) {
-            return null;
-        }
-
-        return match ($suggestion->suggested_status) {
-            'accepted' => 'Создаст возможность и переведёт Telegram-сообщение в статус «В работе».',
-            'later' => 'Переведёт Telegram-сообщение в «Позже» и сохранит причину ИИ в заметку.',
-            'manual_reply' => 'Переведёт Telegram-сообщение в «Ручной отклик» и сохранит причину ИИ в заметку.',
-            'ignored' => 'Переведёт Telegram-сообщение в «Пропуск» и сохранит причину ИИ в заметку.',
-            default => 'Изменит статус Telegram-сообщения по предложению ИИ.',
-        };
     }
 
     private static function pendingAiProgressHtml(): string

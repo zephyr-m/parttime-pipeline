@@ -2,12 +2,16 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\DailyWorkReportMail;
 use App\Models\AiModel;
 use App\Models\AiTriageRun;
 use App\Models\TelegramMessage;
+use App\Models\User;
 use App\Support\Ai\DeepInfraModelSync;
 use App\Support\Ai\OpenRouterModelSync;
 use App\Support\Ai\Triage\AiTriageService;
+use App\Support\Reports\DailyWorkReport;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -123,3 +127,23 @@ Artisan::command('ai:sync-deepinfra-models', function () {
 
     $this->info('DeepInfra models synced: ' . $count);
 })->purpose('Sync DeepInfra models into local database');
+
+Artisan::command('report:daily-work {--date=} {--to=}', function () {
+    $recipient = $this->option('to') ?: env('REPORT_RECIPIENT_EMAIL') ?: User::query()->value('email');
+
+    if (! is_string($recipient) || trim($recipient) === '') {
+        $this->error('REPORT_RECIPIENT_EMAIL is not configured and no user email was found.');
+
+        return 1;
+    }
+
+    $date = $this->option('date');
+    $report = DailyWorkReport::build(is_string($date) && $date !== '' ? $date : null);
+
+    Mail::to($recipient)->send(new DailyWorkReportMail($report));
+
+    $this->info('Daily work report sent to ' . $recipient);
+    $this->line('Telegram triaged: ' . $report['totals']['telegram_triaged']);
+    $this->line('Opportunities created: ' . $report['totals']['opportunities_created']);
+    $this->line('Replies sent: ' . $report['totals']['telegram_replies_sent']);
+})->purpose('Send daily work report by email');

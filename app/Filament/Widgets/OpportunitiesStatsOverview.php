@@ -49,10 +49,10 @@ class OpportunitiesStatsOverview extends StatsOverviewWidget
     private static function statusColor(string $status): string
     {
         return match ($status) {
-            'won' => 'success',
-            'not_relevant', 'rejected', 'not_fit', 'closed', 'lost' => 'danger',
-            'no_response', 'paused' => 'gray',
-            'proposal_sent', 'negotiation', 'active_trial' => 'warning',
+            'resume_sent' => 'success',
+            'waiting_me' => 'warning',
+            'waiting_them' => 'gray',
+            'rejected', 'not_relevant', 'not_fit' => 'danger',
             default => 'info',
         };
     }

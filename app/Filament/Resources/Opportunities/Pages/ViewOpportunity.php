@@ -65,7 +65,7 @@ class ViewOpportunity extends ViewRecord
                         'status' => 'pending',
                     ]);
 
-                    $this->getRecord()->markStatus('contacted');
+                    $this->getRecord()->markStatus('resume_sent');
 
                     Notification::make()
                         ->title('Ответ поставлен в очередь')
@@ -92,26 +92,12 @@ class ViewOpportunity extends ViewRecord
     {
         return [
             Actions::make($this->statusActions([
-                'found',
-                'contacted',
-                'brief_received',
-                'call_scheduled',
-                'proposal_sent',
-                'negotiation',
+                'new',
+                'waiting_me',
+                'resume_sent',
+                'waiting_them',
             ]))->fullWidth(),
-            Actions::make($this->statusActions([
-                'active_trial',
-                'won',
-                'paused',
-            ]))->fullWidth(),
-            Actions::make($this->statusActions([
-                'not_relevant',
-                'rejected',
-                'not_fit',
-                'closed',
-                'lost',
-                'no_response',
-            ]))->fullWidth(),
+            Actions::make($this->statusActions(OpportunityOptions::negativeStatuses()))->fullWidth(),
         ];
     }
 
@@ -147,10 +133,10 @@ class ViewOpportunity extends ViewRecord
     private function statusColor(string $status): string
     {
         return match ($status) {
-            'won' => 'success',
-            'not_relevant', 'rejected', 'not_fit', 'closed', 'lost' => 'danger',
-            'no_response', 'paused' => 'gray',
-            'proposal_sent', 'negotiation', 'active_trial' => 'warning',
+            'resume_sent' => 'success',
+            'waiting_me' => 'warning',
+            'waiting_them' => 'gray',
+            'rejected', 'not_relevant', 'not_fit' => 'danger',
             default => 'info',
         };
     }

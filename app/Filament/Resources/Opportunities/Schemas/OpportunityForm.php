@@ -61,7 +61,7 @@ class OpportunityForm
                     ->label('Статус')
                     ->options(OpportunityOptions::statuses())
                     ->required()
-                    ->default('found'),
+                    ->default('new'),
                 TextInput::make('next_action')
                     ->label('Следующее действие'),
                 DateTimePicker::make('follow_up_at')

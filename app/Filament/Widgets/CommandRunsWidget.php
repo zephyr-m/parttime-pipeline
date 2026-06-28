@@ -101,6 +101,7 @@ class CommandRunsWidget extends TableWidget
         return match ($command) {
             'telegram-once' => 'success',
             'telegram-send-pending' => 'warning',
+            'daily-report' => 'success',
             'test' => 'gray',
             default => 'info',
         };

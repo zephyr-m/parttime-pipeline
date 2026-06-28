@@ -13,38 +13,29 @@ class FunnelStatsOverview extends StatsOverviewWidget
 
     protected static bool $isDiscovered = false;
 
-    protected ?string $heading = 'Воронка';
+    protected ?string $heading = 'До скрининга';
 
-    protected ?string $description = 'Путь после первого отклика до оффера';
+    protected ?string $description = 'Простой рабочий буфер до настоящей воронки';
 
     protected ?string $pollingInterval = '30s';
 
     protected function getStats(): array
     {
         return [
-            Stat::make('Откликнулся', $this->countStatus('contacted'))
-                ->description('Первый контакт')
+            Stat::make('Новые', $this->countStatus('new'))
+                ->description('Еще не разобрано')
                 ->color('info'),
-            Stat::make('Вводные', $this->countStatus('brief_received'))
-                ->description('Есть детали задачи')
-                ->color('info'),
-            Stat::make('Созвон', $this->countStatus('call_scheduled'))
-                ->description('Назначен разговор')
+            Stat::make('Ждут меня', $this->countStatus('waiting_me'))
+                ->description('Нужен мой следующий шаг')
                 ->color('warning'),
-            Stat::make('Предложение', $this->countStatus('proposal_sent'))
-                ->description('Отправил условия')
-                ->color('warning'),
-            Stat::make('Переговоры', $this->countStatus('negotiation'))
-                ->description('Обсуждаем')
-                ->color('warning'),
-            Stat::make('Пробный период', $this->countStatus('active_trial'))
-                ->description('Уже проверяют в деле')
+            Stat::make('Резюме отправил', $this->countStatus('resume_sent'))
+                ->description('Отклик уже ушел')
                 ->color('success'),
-            Stat::make('Оффер / взяли', $this->countStatus('won'))
-                ->description('Финальный плюс')
-                ->color('success'),
+            Stat::make('Жду я', $this->countStatus('waiting_them'))
+                ->description('Следующий ход на их стороне')
+                ->color('gray'),
             Stat::make('Отвалилось', Opportunity::query()->whereIn('status', OpportunityOptions::negativeStatuses())->count())
-                ->description('Негативный исход')
+                ->description('Отказ / не актуально / не подходит')
                 ->color('danger'),
         ];
     }

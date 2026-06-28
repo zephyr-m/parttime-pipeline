@@ -37,21 +37,13 @@ class OpportunityOptions
     public static function statuses(): array
     {
         return [
-            'found' => 'Найдено',
-            'contacted' => 'Написал',
-            'brief_received' => 'Получил вводные',
-            'call_scheduled' => 'Назначен созвон',
-            'proposal_sent' => 'Предложение отправлено',
-            'negotiation' => 'Переговоры',
-            'active_trial' => 'Пробный период',
-            'won' => 'Взяли',
-            'not_relevant' => 'Не актуально',
+            'new' => 'Новая',
+            'waiting_me' => 'Ждут меня',
+            'resume_sent' => 'Резюме отправил',
+            'waiting_them' => 'Жду я',
             'rejected' => 'Отказ',
-            'not_fit' => 'Не подошло',
-            'closed' => 'Закрыли вакансию',
-            'lost' => 'Потеряно',
-            'no_response' => 'Нет ответа',
-            'paused' => 'Пауза',
+            'not_relevant' => 'Не актуально',
+            'not_fit' => 'Не подходит',
         ];
     }
 
@@ -59,30 +51,20 @@ class OpportunityOptions
     {
         return [
             'note' => 'Заметка',
-            'contacted' => 'Написал',
+            'contacted' => 'Контакт',
             'reply' => 'Ответ',
-            'call' => 'Созвон',
-            'proposal' => 'Предложение',
+            'screening' => 'Скрининг',
             'follow_up' => 'Напоминание',
             'status_change' => 'Смена статуса',
-            'won' => 'Взяли',
-            'not_relevant' => 'Не актуально',
-            'rejected' => 'Отказ',
-            'not_fit' => 'Не подошло',
-            'closed' => 'Закрыли вакансию',
-            'lost' => 'Потеряно',
         ];
     }
 
     public static function negativeStatuses(): array
     {
         return [
-            'not_relevant',
             'rejected',
+            'not_relevant',
             'not_fit',
-            'closed',
-            'lost',
-            'no_response',
         ];
     }
 }

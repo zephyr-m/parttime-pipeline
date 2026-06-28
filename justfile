@@ -42,3 +42,6 @@ ai-sync-openrouter-models:
 
 ai-sync-deepinfra-models:
     nix-shell --run 'php artisan ai:sync-deepinfra-models'
+
+daily-report:
+    nix-shell --run 'php artisan report:daily-work'
